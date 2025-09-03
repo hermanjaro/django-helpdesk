@@ -1,4 +1,5 @@
 from .local_urls import local_urlpatterns
+from . import health
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -10,6 +11,7 @@ urlpatterns = (
         path("admin/", admin.site.urls),
         path("", include("helpdesk.urls", namespace="helpdesk")),
         path("api/auth/", include("rest_framework.urls", namespace="rest_framework")),
+        path("healthz", health.healthz, name="healthz"),
     ]
     + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     + local_urlpatterns

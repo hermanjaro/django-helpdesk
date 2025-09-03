@@ -6,7 +6,8 @@ RUN apt-get install -yqq \
    postgresql-common \
    postgresql-client \
    cron \
-   git
+   git \
+   curl
 
 # Copy directories
 COPY django-helpdesk/src/ /opt/django-helpdesk/src/
@@ -33,3 +34,4 @@ RUN DJANGO_HELPDESK_SECRET_KEY=foo python3 manage.py collectstatic --noinput
 RUN echo "* * * * * root . /etc/env && /usr/local/bin/python3 /opt/django-helpdesk/standalone/manage.py get_email >> /var/log/cron.log 2>&1" > /etc/crontab
 RUN chmod 0644 /etc/crontab
 ENTRYPOINT sh /opt/django-helpdesk/standalone/entrypoint.sh
+HEALTHCHECK --interval=30s --timeout=5s --retries=5 CMD curl -fsS http://127.0.0.1:${GUNICORN_PORT:-8000}/healthz || exit 1
